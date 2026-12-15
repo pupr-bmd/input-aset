@@ -234,6 +234,12 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin:14px 0 8px}
 .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
 pre.tree{background:var(--soft);padding:14px;border-radius:10px;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+table.kf{width:100%;border-collapse:collapse;font-size:14px}table.kf th{text-align:left;font-weight:500;color:var(--mut);padding:6px 10px 6px 0;width:40%;vertical-align:top}table.kf td{padding:6px 0;font-weight:600;vertical-align:top}table.kf tr+tr{border-top:1px solid var(--line)}
+.pern{margin-top:16px;padding:14px;border-radius:10px;background:var(--soft);border:1.5px solid var(--line)}.pern p{margin:6px 0 10px;font-size:14px;line-height:1.5}
+.cek{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;min-height:44px}.cek input{width:20px;height:20px;accent-color:var(--acc)}
+.aksi{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:14px}.btn:disabled{opacity:.45;cursor:not-allowed}
+.lagi{margin-top:16px;padding-top:14px;border-top:1.5px solid var(--line)}.lagi p{margin:0}.lagi .aksi{justify-content:flex-start}
+.terima{text-align:center;padding:48px 24px;display:grid;gap:12px;justify-items:center}.terima h2{font-size:32px}.terima p{margin:0;max-width:56ch}
 </style>
 <div id="ov" hidden><div class="card" id="ovc"></div></div>
 
@@ -651,15 +657,42 @@ async function post(body){
 function show(html){$("#ovc").innerHTML=html;$("#ov").hidden=false}
 function topFolder(d){return d.jenis==="Konsultan perencanaan"?"PERENCANAAN":d.jenis==="Konsultan pengawasan"?"PENGAWASAN":d.jenis.toUpperCase()}
 
-$("#f").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const {d,files,errs}=collect();
-  if(errs.length){$("#err").textContent="Belum lengkap / belum sesuai: "+errs.join("; ")+".";return}
-  $("#err").textContent="";
+const PERNYATAAN="Dengan ini saya menyatakan bahwa seluruh data yang saya isi dan dokumen yang saya unggah pada formulir ini adalah benar, lengkap, dan sesuai dengan dokumen aslinya. Apabila di kemudian hari ditemukan ketidaksesuaian atau kekeliruan, saya bersedia memperbaikinya dan bertanggung jawab sesuai ketentuan peraturan perundang-undangan yang berlaku.";
+const tglID=s=>{const m=String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${m[3]}/${m[2]}/${m[1]}`:s};
+function konfirmasi(d,files){
+  const fis=!d.konsultanUntuk;
+  const baris=[
+    ["Nama perusahaan",d.perusahaan],["NPWP",d.npwp],["Bank / No. rekening",`${d.bank} / ${d.rekening}`],
+    ["Nama paket",d.paket],["Nilai kontrak",rp(+d.pagu)],["Jenis pekerjaan",d.konsultanUntuk?`${d.jenis} – ${d.konsultanUntuk}`:d.jenis],
+    ["Nomor / tanggal kontrak",`${d.kontrakNo} / ${tglID(d.kontrakTgl)}`],["Nomor / tanggal BA PHO",`${d.phoNo} / ${tglID(d.phoTgl)}`]
+  ];
+  if(fis){
+    baris.push(["Lokasi",`${d.dusun}, ${d.desa}, Kec. ${d.kecamatan}`],["Ukuran",`${d.panjang} × ${d.lebar} m (luas ${(+d.luas).toLocaleString("id-ID")} m²)`]);
+    baris.push(["Rincian aset",[`${d.jenis} (aset utama): ${rp(+d.nilaiUtama)}`].concat(d.aset.map(a=>`${a.nama}: ${rp(+a.nilai)}`)).join("<br>")]);
+  }else baris.push(["Paket konstruksi",`${d.paketKonstruksi.length} paket, total ${rp(d.paketKonstruksi.reduce((s,p)=>s+p.nilai,0))}`]);
+  baris.push(["Adendum",d.adendum.length?d.adendum.length+" adendum":"Tidak ada"],["Jumlah berkas",files.length+" berkas"]);
+  show(`<h2>Periksa sebelum mengirim</h2><p class="note" style="margin:6px 0 12px">Pastikan data berikut sudah benar. Setelah dikirim, data tidak bisa diubah sendiri.</p>
+    <table class="kf">${baris.map(([k,v])=>`<tr><th>${esc(k)}</th><td>${k==="Rincian aset"?v.split("<br>").map(esc).join("<br>"):esc(v)}</td></tr>`).join("")}</table>
+    <div class="pern"><b>Pernyataan kebenaran data</b><p>${PERNYATAAN}</p>
+    <label class="cek"><input type="checkbox" id="setuju"> Saya menyetujui pernyataan di atas</label></div>
+    <div class="aksi"><button class="btn" data-close>Periksa lagi</button><button class="btn p" id="kirimYa" disabled>Ya, kirim data</button></div>`);
+  $("#setuju").addEventListener("change",e=>{$("#kirimYa").disabled=!e.target.checked});
+  $("#kirimYa").addEventListener("click",()=>kirim(d,files));
+}
+function selesai(){
+  $("#ov").hidden=true;$("#f").hidden=true;
+  $("main").insertAdjacentHTML("afterbegin",`<section class="card terima"><h2>Terima kasih</h2><p>Terima kasih atas kerja sama Anda. Seluruh data dan dokumen yang Anda kirim telah kami terima dan akan diproses oleh Bidang BMD Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Gowa.</p><p class="note">Simpan nomor input yang tadi ditampilkan sebagai bukti pengiriman. Anda sudah boleh menutup halaman ini.</p><button class="btn" id="keluar2" type="button">Keluar dari akun</button></section>`);
+  $("#keluar2").addEventListener("click",()=>$("#logout").click());
+  window.scrollTo(0,0);
+}
+async function kirim(d,files){
+  d.pernyataan="Disetujui";
   const meta={perusahaan:d.perusahaan,jenis:d.jenis,konsultanUntuk:d.konsultanUntuk,kontrakNo:d.kontrakNo};
+  const tanya=(id)=>`<div class="lagi"><p><b>Apakah masih ada paket pekerjaan lain yang ingin diinput?</b></p><div class="aksi"><button class="btn p" data-reset>Ya, input paket lain</button><button class="btn" id="tidakLagi">Sudah tidak ada</button></div></div>`;
   if(!live){
-    const t=`Folder Drive Dinas PUPR/\n└─ ${topFolder(d)}/\n   └─ ${d.folderName}/\n`+files.map(x=>`      · ${x.name}`).join("\n")+(d.paketKonstruksi.length?`\n      · ${UP(d.perusahaan)}-URAIAN PAKET KONSTRUKSI-${UP(d.kontrakNo)} (spreadsheet)`:"");
-    show(`<h2>Pratinjau pengiriman</h2><p>Ini pratinjau, jadi tidak ada yang terkirim. Di website aslinya berkas akan tersusun seperti ini:</p><pre class="tree">${esc(t)}</pre><button class="btn p" data-close>Tutup</button>`);
+    const t=`Folder Drive Dinas PUPR/\n└─ ${topFolder(d)}/\n   └─ ${d.folderName}/\n`+files.map(x=>`      · ${x.name}`).join("\n");
+    show(`<h2>Pratinjau pengiriman</h2><p>Ini pratinjau, jadi tidak ada yang terkirim. Di website aslinya berkas akan tersusun seperti ini:</p><pre class="tree">${esc(t)}</pre>${tanya()}`);
+    $("#tidakLagi").addEventListener("click",selesai);
     return;
   }
   show(`<h2>Mengirim…</h2><p id="st">Menyiapkan</p><div class="bar"><i id="pb"></i></div><p class="note">Jangan tutup halaman ini sampai selesai.</p>`);
@@ -675,10 +708,18 @@ $("#f").addEventListener("submit",async e=>{
     d.berkas=files.map(x=>({kategori:x.cat,adendumKe:x.ke||"",nama:x.name,url:x.url,folder:x.folderUrl}));
     const r=await post({action:"submit",...meta,data:d});
     $("#pb").style.width="100%";
-    show(`<h2>Terkirim</h2><p>Terima kasih. Nomor input Anda: <b>${esc(r.id)}</b>. Simpan nomor ini sebagai bukti.</p><p>Tercatat atas nama akun Google <b>${esc(EMAIL)}</b>.</p><p>${files.length} berkas tersimpan di folder <b>${esc(r.folderName||d.folderName)}</b>.</p><button class="btn p" data-reset>Input paket lain</button>`);
+    show(`<h2>Data berhasil terkirim</h2><p>Nomor input Anda: <b>${esc(r.id)}</b>. Simpan nomor ini sebagai bukti.</p><p>Tercatat atas nama akun Google <b>${esc(EMAIL)}</b>. ${files.length} berkas tersimpan di folder <b>${esc(r.folderName||d.folderName)}</b>.</p>${tanya()}`);
+    $("#tidakLagi").addEventListener("click",selesai);
   }catch(err){
     show(`<h2>Gagal mengirim</h2><p>${esc(err.message)}</p><p class="note">Periksa koneksi internet lalu coba lagi.</p><button class="btn p" data-close>Tutup</button>`);
   }
+}
+$("#f").addEventListener("submit",e=>{
+  e.preventDefault();
+  const {d,files,errs}=collect();
+  if(errs.length){$("#err").textContent="Belum lengkap / belum sesuai: "+errs.join("; ")+".";return}
+  $("#err").textContent="";
+  konfirmasi(d,files);
 });
 $("#ov").addEventListener("click",e=>{
   if(e.target.closest("[data-close]"))$("#ov").hidden=true;
