@@ -145,7 +145,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
     </div>
     <div id="asetBox" hidden>
       <h3 class="s" style="margin-bottom:0">Aset lainnya</h3>
-      <p class="note">Tulis sendiri nama asetnya (misalnya saluran, gorong-gorong, meja, kursi, lemari). Satu baris untuk satu jenis aset; tambah baris sebanyak yang diperlukan. Ukuran boleh dikosongkan jika tidak relevan, misalnya untuk mebel isi jumlah dan satuannya.</p>
+      <p class="note">Pilih nama aset dari daftar; jika tidak ada, pilih <b>Lainnya</b> lalu ketik sendiri (misalnya meja, kursi, lemari). Satu baris untuk satu jenis aset; tambah baris sebanyak yang diperlukan. Ukuran boleh dikosongkan jika tidak relevan, misalnya untuk mebel isi jumlah dan satuannya.</p>
       <div class="rows" id="aset"></div>
       <button type="button" class="btn" id="addAset" style="margin-top:12px">+ Tambah aset</button>
       <div class="rinc" aria-live="polite"><h4>Rincian nilai aset</h4><div id="rinc"></div><p class="note" id="rincNote" style="margin:8px 0 0">Nilai aset utama terisi otomatis: nilai kontrak dikurangi total nilai RAB aset lainnya.</p></div>
@@ -342,6 +342,18 @@ document.addEventListener("change",e=>{
 });
 $("#alamat").innerHTML=addrHTML();
 $("#specMain").insertAdjacentHTML("beforeend",specSel(""));
+// Nama aset: dropdown + "Lainnya" (ketik sendiri) -> disimpan ke input tersembunyi data-a="nama"
+function syncNama(row){
+  const sel=row.querySelector("[data-namasel]"),lain=row.querySelector("[data-namalain]");
+  lain.hidden=sel.value!=="Lainnya";
+  row.querySelector("[data-a=nama]").value=sel.value==="Lainnya"?lain.value.trim():sel.value;
+  rincian();
+}
+["change","input"].forEach(ev=>document.addEventListener(ev,e=>{
+  const t=e.target; if(t.dataset.namasel===undefined&&t.dataset.namalain===undefined)return;
+  syncNama(t.closest(".row"));
+  if(t.dataset.namasel!==undefined&&t.value==="Lainnya"&&ev==="change")t.closest(".row").querySelector("[data-namalain]").focus();
+}));
 document.addEventListener("change",e=>{
   const t=e.target; if(t.dataset.spec===undefined)return;
   const box=t.id==="x"?null:(t.closest(".row")||t.closest("#fisik"));
@@ -423,7 +435,7 @@ $$("input[name=only]").forEach(r=>r.addEventListener("change",syncOnly));
 
 function addAset(){
   $("#aset").insertAdjacentHTML("beforeend",`<div class="row">
-    <label class="n">Nama aset<input type="text" list="dlAset" data-a="nama" placeholder="Ketik nama aset"></label>
+    <label class="n">Nama aset<select data-namasel><option value="">Pilih aset…</option>${SAR.map(x=>`<option>${x}</option>`).join("")}<option>Lainnya</option></select><input type="text" data-namalain hidden placeholder="Tulis nama aset sendiri"><input type="hidden" data-a="nama"></label>
     <label>Jumlah<input type="number" min="0" step="any" data-a="jumlah" value="1"></label>
     <label>Satuan<select data-a="satuan">${SAT.map(s=>`<option>${s}</option>`).join("")}</select></label>
     <label>P (m)<input type="number" min="0" step="any" data-a="p"></label>
