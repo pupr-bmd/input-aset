@@ -123,9 +123,13 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
     <div class="g">
       <label><span class="req">Panjang</span><span class="pre"><b>m</b><input type="number" id="panjang" step="any" min="0" placeholder="0"></span></label>
       <label><span class="req">Lebar</span><span class="pre"><b>m</b><input type="number" id="lebar" step="any" min="0" placeholder="0"></span></label>
+      <label>Luas (otomatis)<span class="pre"><b>m²</b><input type="text" id="luas" readonly tabindex="-1" value="0"></span></label>
     </div>
     <h3 class="s">Alamat lokasi pekerjaan</h3>
     <div class="g" id="alamat"></div>
+    <h3 class="s" id="koorTitle">Koordinat lokasi</h3>
+    <p class="note" id="koorNote" style="margin:-6px 0 12px"></p>
+    <div id="koor"></div>
     <div class="ask" id="askOnly">
       <p>Apakah pekerjaan Anda cuma <b id="jLabel"></b> saja?</p>
       <div class="yn">
@@ -224,15 +228,17 @@ pre.tree{background:var(--soft);padding:14px;border-radius:10px;font-size:13px;l
 <script>
 {
 // ====== PENGATURAN ======
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby7XkPc3PUAxahFLiLD9YJX0Gvf4rGZEicZdtL4kOSnh6Nj8NYKfQUkDe99fgE9CECcIA/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz5y_3NYUODmEmDD8GO4ZEwBT3vbeiH0bLjm8UAxPB1uxA6WgnHH4arujEEYTVuVnyf/exec";
 const CLIENT_ID = "760334884750-6q8h7nftvi56a18jhaj0df229ql59shb.apps.googleusercontent.com";
 const MAX_MB = 2;
 // ========================
 
 // Desa/kelurahan Kabupaten Gowa per kecamatan (Kepmendagri No. 300.2.2-2138 Tahun 2025)
 const GOWA = {"Bajeng":["Desa Bone","Desa Bontosunggu","Kelurahan Kalebajeng","Desa Lempangang","Kelurahan Limbung","Desa Maccinibaji","Desa Maradekaya","Kelurahan Mata Allo","Desa Pa'bentengang","Desa Panciro","Desa Pannyangkalang","Desa Paraikatte","Desa Tangkebajeng","Kelurahan Tubajeng"],"Bajeng Barat":["Desa Bontomanai","Desa Borimatangkasa","Desa Gentungang","Desa Kalemandalle","Desa Mandalle","Desa Manjalling","Desa Tanabangka"],"Barombong":["Kelurahan Benteng Somba Opu","Desa Biringala","Desa Kanjilo","Kelurahan Lembang Parang","Desa Moncobalang","Desa Tamannyeleng","Desa Tinggimae"],"Biringbulu":["Desa Batumalonro","Desa Baturappe","Desa Berutallasa","Desa Borimasunggu","Desa Julukanaya","Kelurahan Lauwa","Desa Lembangloe","Desa Parangloe","Desa Pencong","Desa Taring","Kelurahan Tonrorita"],"Bontolempangang":["Desa Bontolempangang","Desa Bontoloe","Desa Bontotangnga","Desa Julumate'ne","Desa Lassa-Lassa","Desa Pa'ladingang","Desa Paranglompoa","Desa Ulujangang"],"Bontomarannu":["Desa Bili-bili","Kelurahan Bontomanai","Kelurahan Borongloe","Desa Mata Allo","Desa Nirannuang","Desa Pakatto","Kelurahan Romang Lompoa","Desa Romangloe","Desa Sokkolia"],"Bontonompo":["Desa Barembeng","Desa Bategulung","Desa Bontobiraeng","Desa Bontobiraeng Selatan","Desa Bontolangkasa Selatan","Desa Bontolangkasa Utara","Kelurahan Bontonompo","Desa Bulogading","Desa Kalabarembeng","Kelurahan Kalaserena","Desa Katangka","Desa Manjapai","Desa Romanglasa","Kelurahan Tamallayang"],"Bontonompo Selatan":["Kelurahan Bontoramba","Desa Bontosunggu","Desa Jipang","Desa Pa'bundukang","Desa Salajangki","Desa Salajo","Desa Sengka","Desa Tanrara","Desa Tindang"],"Bungaya":["Desa Bissoloro","Desa Bontomanai","Desa Buakkang","Kelurahan Je'nebatu","Desa Mangempang","Desa Rannaloe","Kelurahan Sapaya"],"Manuju":["Desa Bilalang","Desa Manuju","Desa Moncongloe","Desa Pattallikang","Desa Tamalatea","Desa Tana Karaeng","Desa Tassese"],"Pallangga":["Desa Bontoala","Desa Bontoramba","Desa Bungaejaya","Desa Jene'tallasa","Desa Julubori","Desa Julukanaya","Desa Julupa'mai","Desa Kampili","Kelurahan Mangalli","Desa Pallangga","Desa Panakkukang","Kelurahan Pangkabinanga","Kelurahan Parangbanoa","Desa Taeng","Kelurahan Tetebatu","Desa Toddotoa"],"Parangloe":["Desa Belabori","Desa Belapunranga","Desa Bontokassi","Kelurahan Bontoparang","Desa Borisallo","Kelurahan Lanna","Desa Lonjoboko"],"Parigi":["Desa Bilanrengi","Desa Jonjo","Desa Majannang","Desa Manimbahoi","Desa Sicini"],"Pattallasang":["Desa Borongpala'la","Desa Je'nemadinging","Desa Paccellekang","Desa Pallantikang","Desa Panaikang","Desa Pattallassang","Desa Sunggumanai","Desa Timbuseng"],"Somba Opu":["Kelurahan Batangkaluku","Kelurahan Bonto Bontoa","Kelurahan Bontoramba","Kelurahan Kalegowa","Kelurahan Katangka","Kelurahan Mawang","Kelurahan Paccinongang","Kelurahan Pandang Pandang","Kelurahan Romangpolong","Kelurahan Samata","Kelurahan Sungguminasa","Kelurahan Tamarunang","Kelurahan Tombolo","Kelurahan Tompobalang"],"Tinggimoncong":["Kelurahan Bonto Lerung","Kelurahan Buluttana","Kelurahan Gantarang","Kelurahan Garassi","Kelurahan Malino","Desa Parigi","Kelurahan Pattapang"],"Tombolopao":["Desa Balassuka","Desa Bolaromang","Desa Erelembang","Desa Kanreapia","Desa Mamampang","Desa Pao","Desa Ta'binjai","Kelurahan Tamaona","Desa Tonasa"],"Tompobulu":["Desa Bontobuddung","Kelurahan Cikoro","Desa Datara","Desa Garing","Kelurahan Malakaji","Desa Rappoala","Desa Rappolemba","Desa Tanete"]};
-const JENIS = ["Drainase","Jalan lingkungan","Jalan","Bangunan gedung","Bendung","Saluran irigasi","Pompa","Konsultan perencanaan","Konsultan pengawasan"];
-const FISIK = JENIS.slice(0,7);
+const JENIS = ["Drainase","Jalan lingkungan","Jalan","Paving blok","Bangunan gedung","Bendung","Saluran irigasi","Pompa","Konsultan perencanaan","Konsultan pengawasan"];
+const FISIK = JENIS.slice(0,8);
+// Jaringan irigasi/jalan (JIJ): perlu titik awal & akhir. Lainnya: satu titik.
+const JIJ = ["Drainase","Jalan lingkungan","Jalan","Paving blok","Saluran irigasi"];
 const SAR = ["Saluran drainase","Gorong-gorong","Plat deker","Talud","Jalan lingkungan","Paving blok","Bahu jalan","Jembatan","Pintu air","Rumah pompa","Pompa air","Genset","Saluran irigasi","Pagar","Meja","Kursi","Lemari","Rak","Meja rapat","Sofa","AC","Instalasi listrik","Lampu jalan","Sumur bor","Tandon air","Papan nama"];
 const SAT = ["unit","buah","set","m","m²","m³","titik","ls"];
 const BANK = ["Bank Sulselbar","Bank Sulselbar Syariah","BRI","BNI","Bank Mandiri","BTN","BSI (Bank Syariah Indonesia)","BCA","Bank Muamalat","CIMB Niaga","Bank Danamon","Bank Mega","Bank Panin","Bank Permata","OCBC"];
@@ -300,6 +306,7 @@ $("#dlBank").innerHTML = BANK.map(a=>`<option value="${a}">`).join("");
 document.addEventListener("input",e=>{
   const t=e.target;
   if(t.dataset.rp!==undefined){const d=t.value.replace(/\D/g,"");t.value=d?Number(d).toLocaleString("id-ID"):"";recalc()}
+  if(t.id==="panjang"||t.id==="lebar"){const L=(+$("#panjang").value||0)*(+$("#lebar").value||0);$("#luas").value=L?L.toLocaleString("id-ID",{maximumFractionDigits:2}):"0"}
   if(t.id==="npwp"||t.id==="rek")t.value=t.value.replace(/\D/g,"");
 });
 
@@ -340,6 +347,28 @@ document.addEventListener("change",e=>{
 ["dragenter","dragover"].forEach(ev=>document.addEventListener(ev,e=>{const d=e.target.closest?.(".drop");if(d)d.classList.add("on")}));
 ["dragleave","drop"].forEach(ev=>document.addEventListener(ev,e=>{const d=e.target.closest?.(".drop");if(d)d.classList.remove("on")}));
 
+// ===== Koordinat desimal (Y = lintang, X = bujur) =====
+let koorMode=null;
+function renderKoor(jij){
+  if(koorMode===jij)return;koorMode=jij;
+  const pts=jij?["Titik awal","Titik akhir"]:["Titik lokasi"];
+  $("#koorNote").textContent=jij
+    ?"Pekerjaan berupa jaringan (saluran, jalan, paving): isi koordinat titik awal dan titik akhir. Wajib format desimal pakai titik, bukan derajat-menit-detik."
+    :"Isi satu titik koordinat lokasi bangunan. Wajib format desimal pakai titik, bukan derajat-menit-detik.";
+  $("#koor").innerHTML=pts.map(p=>`<div data-pt="${p}" style="margin-bottom:12px"><b style="display:block;font-size:15px;margin-bottom:6px">${p}</b><div class="g">
+    <label><span class="req">Y (Lintang)</span><input type="text" inputmode="decimal" data-y placeholder="Contoh: -5.206342"></label>
+    <label><span class="req">X (Bujur)</span><input type="text" inputmode="decimal" data-x placeholder="Contoh: 119.452318"></label></div></div>`).join("");
+}
+function koorErr(y,x){
+  const re=/^-?\d{1,3}\.\d{4,}$/;
+  if(!y||!x)return "Y dan X wajib diisi";
+  if(!re.test(y)||!re.test(x))return "harus angka desimal dengan minimal 4 angka di belakang titik (contoh Y -5.206342, X 119.452318)";
+  const Y=+y,X=+x;
+  if(Y>-4.5||Y<-6)return "Y (lintang) untuk wilayah Gowa sekitar -5.xxxx — mungkin Y dan X tertukar";
+  if(X<119||X>120.5)return "X (bujur) untuk wilayah Gowa sekitar 119.xxxx — mungkin Y dan X tertukar";
+  return "";
+}
+
 // ===== Jenis pekerjaan =====
 const isKons=()=>$("#jenis").value.startsWith("Konsultan");
 function syncJenis(){
@@ -347,6 +376,7 @@ function syncJenis(){
   $("#kwrap").hidden=!kons;
   $("#fisik").hidden=!j||kons;
   $("#jLabel").textContent=j.toLowerCase();
+  renderKoor(JIJ.includes(j));
   const kOn=kons&&!!k;
   $("#kBox").hidden=!kOn;
   $("#fotoNote").hidden=!kons;
@@ -472,7 +502,7 @@ function collect(){
   const errs=[],kons=isKons();
   const d={perusahaan:v("#perusahaan"),npwp:v("#npwp"),bank:v("#bank"),rekening:v("#rek"),
     paket:v("#paket"),pagu:String(num(v("#pagu"))),jenis:v("#jenis"),konsultanUntuk:kons?v("#kuntuk"):"",
-    panjang:"",lebar:"",kecamatan:"",desa:"",dusun:"",hanyaSatu:false,aset:[],paketKonstruksi:[],
+    panjang:"",lebar:"",kecamatan:"",desa:"",dusun:"",koordinat:[],hanyaSatu:false,aset:[],paketKonstruksi:[],
     kontrakNo:v("#kNo"),kontrakTgl:v("#kTgl"),adendum:[]};
   if(!d.perusahaan)errs.push("nama perusahaan");
   if(!/^\d{15,16}$/.test(d.npwp))errs.push("NPWP 15 atau 16 digit");
@@ -506,9 +536,15 @@ function collect(){
     });
     if(d.konsultanUntuk&&!d.paketKonstruksi.length)errs.push("minimal satu paket konstruksi");
   }else if(d.jenis){
-    d.panjang=v("#panjang");d.lebar=v("#lebar");
+    d.panjang=v("#panjang");d.lebar=v("#lebar");d.luas=String((+d.panjang||0)*(+d.lebar||0));
     if(!d.panjang||!d.lebar)errs.push("ukuran panjang × lebar");
     Object.assign(d,readAddr($("#alamat")));
+    $$("#koor [data-pt]").forEach(pt=>{
+      const lab=pt.dataset.pt,y=pt.querySelector("[data-y]").value.trim().replace(",","."),x=pt.querySelector("[data-x]").value.trim().replace(",",".");
+      const e=koorErr(y,x);
+      if(e)errs.push(`koordinat ${lab.toLowerCase()}: ${e}`);
+      d.koordinat.push({titik:lab,y,x});
+    });
     if(!d.kecamatan||!d.desa||!d.dusun)errs.push("alamat lengkap (kecamatan, desa/kelurahan, dusun/lingkungan)");
     const only=document.querySelector("input[name=only]:checked")?.value;
     if(!only)errs.push("jawaban 'apakah pekerjaan Anda cuma … saja?'");
