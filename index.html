@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Formulir input aset</title>
-<meta name="claude:search" content="Formulir web untuk rekanan/kontraktor menginput data paket pekerjaan dan aset: nama perusahaan, paket, nilai kontrak, alamat, ukuran, jenis pekerjaan dan aset tambahan. Rekanan mengunggah scan kontrak, adendum, LHR, foto dokumentasi 100% dan PHO yang dikirim ke folder Google Drive. Tampilan form satu halaman dengan latar biru es dan aksen merah muda.">
+<meta name="claude:search" content="Formulir web untuk rekanan/kontraktor dan konsultan menginput data paket pekerjaan dan aset: perusahaan, NPWP, rekening, nilai kontrak, alamat berjenjang kecamatan-desa Kabupaten Gowa, jenis pekerjaan, aset dan atribusi nilai konsultan. Rekanan mengunggah scan kontrak, adendum, LHR, foto dokumentasi dan PHO yang dikirim ke folder Google Drive. Tampilan form satu halaman dengan latar biru es dan aksen merah muda.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -37,8 +37,8 @@ header p{margin:0;max-width:62ch;color:#9fbfcc}
 </style>
 <header><div class="w">
   <h1>Formulir input aset</h1>
-  <p>Isi data paket pekerjaan Anda dan unggah hasil scan dokumen. Berkas otomatis tersimpan ke folder Google Drive sesuai jenis pekerjaan, nama perusahaan dan nama paket.</p>
-  <div class="chips"><span>Kontrak &amp; adendum</span><span>LHR</span><span>Dokumentasi foto 100%</span><span>PHO</span><span id="mode" hidden>Mode pratinjau: belum tersambung ke Drive</span></div>
+  <p>Isi data perusahaan dan paket pekerjaan Anda, lalu unggah hasil scan dokumen. Berkas otomatis tersimpan ke Google Drive Dinas PUPR.</p>
+  <div class="chips"><span>Kontrak &amp; adendum</span><span>LHR</span><span>Dokumentasi foto</span><span>PHO</span><span>Maks. 2 MB per berkas</span><span id="mode" hidden>Mode pratinjau: belum tersambung ke Drive</span></div>
   <div id="who" hidden>Masuk sebagai <b id="whoMail"></b> · <button type="button" id="logout">Keluar</button></div>
 </div></header>
 
@@ -47,24 +47,27 @@ main{max-width:960px;margin:-64px auto 60px;padding:0 16px;display:grid;gap:18px
 .card{background:var(--card);border-radius:14px;padding:24px clamp(16px,4vw,32px);box-shadow:0 1px 0 var(--line)}
 .card h2{font-size:24px;margin-bottom:4px}
 .card>p.h{margin:0 0 18px;color:var(--mut);font-size:15px}
+.card h3.s{font-size:18px;margin:22px 0 12px}
 .g{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
 .full{grid-column:1/-1}
-label{display:grid;gap:6px;font-weight:500;font-size:15px}
+label{display:grid;gap:6px;font-weight:500;font-size:15px;align-content:start}
 label small{font-weight:400;color:var(--mut)}
 input[type=text],input[type=number],input[type=date],select{width:100%;min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:9px;background:var(--soft)}
+input[readonly]{background:transparent;border-style:dashed;font-weight:600}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .req::after{content:" *";color:var(--acc)}
 .pre{display:flex;align-items:stretch}.pre b{display:grid;place-items:center;padding:0 12px;border:1.5px solid var(--line);border-right:0;border-radius:9px 0 0 9px;background:var(--line);font-weight:600}.pre input{border-radius:0 9px 9px 0}
 .ask{background:var(--soft);border:1.5px dashed var(--line);border-radius:12px;padding:16px;margin-top:18px}
 .ask p{margin:0 0 10px;font-size:17px}.ask p b{color:var(--acc)}
 .yn{display:flex;gap:10px;flex-wrap:wrap}
-.yn label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:99px;cursor:pointer;background:var(--card)}
+.yn label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:99px;cursor:pointer;background:var(--card);font-weight:500}
 .yn input{accent-color:var(--acc);width:18px;height:18px}
 .yn label:has(input:checked){border-color:var(--acc)}
 .btn{min-height:44px;padding:0 18px;border-radius:9px;border:1.5px solid var(--ink);background:transparent;font-weight:600;cursor:pointer}
 .btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
 .x{min-width:44px;min-height:44px;border:0;background:none;color:var(--mut);font-size:22px;cursor:pointer;border-radius:8px}
 .x:hover{color:var(--acc)}
+.note{font-size:14px;color:var(--mut);margin:10px 0 0}
 </style>
 <main>
 <section class="card" id="gate">
@@ -76,60 +79,78 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 <form id="f" novalidate hidden>
 
 <section class="card">
-  <h2>Data paket pekerjaan</h2>
+  <h2>Data perusahaan</h2>
   <p class="h">Tanda <span style="color:var(--acc)">*</span> wajib diisi.</p>
   <div class="g">
-    <label class="full"><span class="req">Nama perusahaan</span><input type="text" id="perusahaan" placeholder="Contoh: CV Karya Mandiri" required></label>
-    <label class="full"><span class="req">Nama paket pekerjaan</span><input type="text" id="paket" placeholder="Contoh: Pembangunan Drainase Lingkungan Dusun Bontoa" required></label>
-    <label><span class="req">Nilai kontrak</span><span class="pre"><b>Rp</b><input type="text" id="pagu" inputmode="numeric" placeholder="0" required></span></label>
-    <label><span class="req">Panjang</span><span class="pre"><b>m</b><input type="number" id="panjang" step="any" min="0" placeholder="0" required></span></label>
-    <label><span class="req">Lebar</span><span class="pre"><b>m</b><input type="number" id="lebar" step="any" min="0" placeholder="0" required></span></label>
+    <label class="full"><span class="req">Nama perusahaan</span><input type="text" id="perusahaan" placeholder="Contoh: CV Karya Mandiri" autocomplete="organization"></label>
+    <label><span class="req">Nomor NPWP perusahaan</span><input type="text" id="npwp" inputmode="numeric" placeholder="15 atau 16 digit"><small>Cukup ketik angkanya saja.</small></label>
+    <label><span class="req">Bank</span><input type="text" id="bank" list="dlBank" placeholder="Pilih atau ketik nama bank"></label>
+    <label><span class="req">Nomor rekening perusahaan</span><input type="text" id="rek" inputmode="numeric" placeholder="Angka saja"></label>
   </div>
-  <h3 style="font-size:18px;margin:22px 0 12px">Alamat lokasi pekerjaan</h3>
-  <div class="g">
-    <label><span class="req">RT/RW/Lingkungan/Dusun</span><input type="text" id="rt" required></label>
-    <label><span class="req">Desa/Kelurahan</span><input type="text" id="desa" required></label>
-    <label><span class="req">Kecamatan</span><input type="text" id="kec" required></label>
-  </div>
+  <datalist id="dlBank"></datalist>
 </section>
 
 <style>
 .rows{display:grid;gap:10px;margin-top:12px}
 .row{display:grid;gap:10px;grid-template-columns:2fr .8fr .9fr .8fr .8fr .8fr 1.6fr 44px;align-items:end;padding:12px;border:1.5px solid var(--line);border-radius:10px}
-.row label{font-size:13px;font-weight:500}
-.row input,.row select{min-height:42px;padding:8px 10px}
+.row label,.ar label{font-size:13px;font-weight:500}
+.row input,.row select,.ar input{min-height:42px;padding:8px 10px}
 @media(max-width:820px){.row{grid-template-columns:repeat(3,minmax(0,1fr))}.row .n{grid-column:1/-1}.row .k{grid-column:1/3}}
-.note{font-size:14px;color:var(--mut);margin:10px 0 0}
+.kp{border:1.5px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:14px}
+.kp>header{all:unset;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.kp>header h4{margin:0;font:600 17px "Space Grotesk",system-ui,sans-serif}
+.kp .ask{margin-top:0;padding:12px}
+.ar{display:grid;gap:10px;grid-template-columns:2fr 1.2fr 1.2fr 44px;align-items:end}
+@media(max-width:700px){.ar{grid-template-columns:1fr 1fr 44px}.ar .u{grid-column:1/-1}}
+.sum{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:16px;padding:16px;border-radius:12px;background:#06222e;color:#e6f4f9}
+.sum div{display:grid;gap:2px}.sum span{font-size:13px;color:#9fbfcc}.sum b{font:600 20px "Space Grotesk",system-ui,sans-serif}
+.sum .bad{color:var(--acc)}
 </style>
 <section class="card">
-  <h2>Jenis pekerjaan</h2>
+  <h2>Data paket pekerjaan</h2>
   <p class="h">Pilih jenis pekerjaan utama paket ini. Nama folder di Drive mengikuti pilihan ini.</p>
   <div class="g">
+    <label class="full"><span class="req">Nama paket pekerjaan</span><input type="text" id="paket" placeholder="Contoh: Pembangunan Drainase Lingkungan Dusun Bontoa"></label>
+    <label><span class="req">Nilai kontrak</span><span class="pre"><b>Rp</b><input type="text" id="pagu" inputmode="numeric" placeholder="0" data-rp></span></label>
     <label><span class="req">Jenis pekerjaan</span>
-      <select id="jenis" required><option value="">Pilih…</option></select></label>
+      <select id="jenis"><option value="">Pilih…</option></select></label>
     <label id="kwrap" hidden><span class="req">Konsultan untuk pekerjaan</span>
       <select id="kuntuk"><option value="">Pilih…</option></select></label>
   </div>
-  <div class="ask" id="askOnly" hidden>
-    <p>Apakah pekerjaan Anda cuma <b id="jLabel"></b> saja?</p>
-    <div class="yn">
-      <label><input type="radio" name="only" value="ya"> Ya, hanya itu</label>
-      <label><input type="radio" name="only" value="tidak"> Tidak, ada aset lain</label>
+
+  <div id="fisik" hidden>
+    <h3 class="s">Ukuran</h3>
+    <div class="g">
+      <label><span class="req">Panjang</span><span class="pre"><b>m</b><input type="number" id="panjang" step="any" min="0" placeholder="0"></span></label>
+      <label><span class="req">Lebar</span><span class="pre"><b>m</b><input type="number" id="lebar" step="any" min="0" placeholder="0"></span></label>
+    </div>
+    <h3 class="s">Alamat lokasi pekerjaan</h3>
+    <div class="g" id="alamat"></div>
+    <div class="ask" id="askOnly">
+      <p>Apakah pekerjaan Anda cuma <b id="jLabel"></b> saja?</p>
+      <div class="yn">
+        <label><input type="radio" name="only" value="ya"> Ya, hanya itu</label>
+        <label><input type="radio" name="only" value="tidak"> Tidak, ada aset lain</label>
+      </div>
+    </div>
+    <div id="asetBox" hidden>
+      <h3 class="s" style="margin-bottom:0">Aset lainnya</h3>
+      <p class="note">Tulis sendiri nama asetnya (misalnya saluran, gorong-gorong, meja, kursi, lemari). Satu baris untuk satu jenis aset; tambah baris sebanyak yang diperlukan. Ukuran boleh dikosongkan jika tidak relevan, misalnya untuk mebel isi jumlah dan satuannya.</p>
+      <div class="rows" id="aset"></div>
+      <button type="button" class="btn" id="addAset" style="margin-top:12px">+ Tambah aset</button>
     </div>
   </div>
-  <div id="asetBox" hidden>
-    <h3 style="font-size:18px;margin:22px 0 0">Aset lainnya</h3>
-    <p class="note">Tulis sendiri nama asetnya (misalnya saluran, gorong-gorong, meja, kursi, lemari). Satu baris untuk satu jenis aset; tambah baris sebanyak yang diperlukan. Ukuran boleh dikosongkan jika tidak relevan, misalnya untuk mebel isi jumlah dan satuannya.</p>
-    <div class="rows" id="aset"></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
-      <button type="button" class="btn" id="addAset">+ Tambah aset</button>
-    </div>
-  </div>
+
   <div id="kBox" hidden>
-    <h3 style="font-size:18px;margin:22px 0 0" id="kTitle">Daftar paket</h3>
-    <p class="note">Tulis setiap paket pekerjaan beserta nilai kontraknya. Tekan tombol tambah untuk paket berikutnya.</p>
+    <h3 class="s" id="kTitle" style="margin-bottom:0">Paket konstruksi</h3>
+    <p class="note">Isi setiap paket konstruksi beserta lokasi dan nilainya. Kolom <b>Atribusi</b> terisi otomatis: nilai paket ÷ total nilai konstruksi × nilai kontrak konsultan. Jika satu paket terdiri dari beberapa aset, pilih "Ya" lalu isi uraian asetnya; atribusi dihitung per aset.</p>
     <div class="rows" id="kRows"></div>
-    <button type="button" class="btn" id="addK" style="margin-top:12px">+ Tambah paket</button>
+    <button type="button" class="btn" id="addK" style="margin-top:12px">+ Tambah paket konstruksi</button>
+    <div class="sum" aria-live="polite">
+      <div><span>Total nilai konstruksi</span><b id="sTot">Rp 0</b></div>
+      <div><span>Nilai kontrak konsultan</span><b id="sKons">Rp 0</b></div>
+      <div><span>Total atribusi</span><b id="sAtr">Rp 0</b></div>
+    </div>
   </div>
   <datalist id="dlAset"></datalist>
 </section>
@@ -137,7 +158,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 <style>
 .doc{display:grid;gap:12px;padding:16px 0;border-top:1.5px solid var(--line)}
 .doc:first-of-type{border-top:0;padding-top:0}
-.doc h3{font-size:18px}
+.doc h3{font-size:18px}.doc h3 small{font:400 14px Inter,system-ui,sans-serif;color:var(--mut)}
 .drop{position:relative;display:grid;place-items:center;text-align:center;gap:4px;min-height:96px;padding:14px;border:2px dashed var(--line);border-radius:12px;background:var(--soft);cursor:pointer;font-weight:400}
 .drop:hover,.drop.on{border-color:var(--acc)}
 .drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
@@ -145,21 +166,22 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .drop small{color:var(--mut)}
 .fl{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
 .fl li{font-size:13px;padding:3px 10px;border-radius:99px;background:var(--line)}
+.fl li.bad{background:var(--acc);color:#fff}
 .adn{display:grid;gap:10px;grid-template-columns:1fr 1fr 44px;padding:12px;border:1.5px solid var(--line);border-radius:10px}
-.adn .drop{grid-column:1/-1}
+.adn .drop,.adn .fl{grid-column:1/-1}
 @media(max-width:600px){.adn{grid-template-columns:1fr 44px}.adn label:nth-child(2){grid-column:1}}
 </style>
 <section class="card">
   <h2>Unggah dokumen scan</h2>
-  <p class="h">Format PDF atau gambar (JPG/PNG). Maksimal 20 MB per berkas.</p>
+  <p class="h">Setiap berkas maksimal <b>2 MB</b>. Jika lebih besar, kecilkan dulu (misalnya kompres PDF atau turunkan resolusi foto).</p>
 
   <div class="doc">
-    <h3>Kontrak</h3>
+    <h3>Kontrak <small>· PDF atau JPG</small></h3>
     <div class="g">
-      <label><span class="req">Nomor kontrak</span><input type="text" id="kNo" required></label>
-      <label><span class="req">Tanggal kontrak</span><input type="date" id="kTgl" required></label>
+      <label><span class="req">Nomor kontrak</span><input type="text" id="kNo"></label>
+      <label><span class="req">Tanggal kontrak</span><input type="date" id="kTgl"></label>
     </div>
-    <div data-file="kontrak" data-req="1" data-multi="1"></div>
+    <div data-file="kontrak"></div>
     <div class="ask" style="margin-top:4px">
       <p>Apakah ada adendum kontrak?</p>
       <div class="yn">
@@ -173,15 +195,15 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
     </div>
   </div>
 
-  <div class="doc"><h3>LHR</h3><div data-file="lhr" data-req="1" data-multi="1"></div></div>
-  <div class="doc"><h3>Dokumentasi foto 100%</h3><div data-file="foto" data-req="1" data-multi="1" data-img="1"></div></div>
-  <div class="doc"><h3>PHO</h3><div data-file="pho" data-req="1" data-multi="1"></div></div>
+  <div class="doc"><h3>LHR <small>· PDF saja</small></h3><div data-file="lhr"></div></div>
+  <div class="doc"><h3 id="fotoTitle">Dokumentasi foto 100% <small>· JPG atau PDF, boleh lebih dari satu</small></h3><p class="note" id="fotoNote" hidden style="margin:0">Untuk konsultan: unggah foto jilidan / produk laporan sesuai RAB.</p><div data-file="foto"></div></div>
+  <div class="doc"><h3>PHO <small>· PDF saja</small></h3><div data-file="pho"></div></div>
 </section>
 
 <style>
 .send{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
 .send .btn{min-height:52px;padding:0 28px;font-size:17px}
-#err{color:var(--acc);font-weight:500;margin:0}
+#err{color:var(--acc);font-weight:500;margin:0;flex:1 1 300px}
 </style>
 <section class="card send">
   <p id="err" role="alert"></p>
@@ -192,8 +214,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 
 <style>
 #ov{position:fixed;inset:0;background:rgba(6,34,46,.72);display:grid;place-items:center;padding:16px;z-index:9}
-#ov[hidden]{display:none}
-#ov .card{width:min(560px,100%);max-height:90vh;overflow:auto}
+#ov .card{width:min(600px,100%);max-height:90vh;overflow:auto}
 .bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin:14px 0 8px}
 .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
 pre.tree{background:var(--soft);padding:14px;border-radius:10px;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
@@ -203,22 +224,33 @@ pre.tree{background:var(--soft);padding:14px;border-radius:10px;font-size:13px;l
 <script>
 {
 // ====== PENGATURAN ======
-// Tempel URL Web App Google Apps Script di sini (berakhiran /exec).
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby7XkPc3PUAxahFLiLD9YJX0Gvf4rGZEicZdtL4kOSnh6Nj8NYKfQUkDe99fgE9CECcIA/exec";
-// Tempel OAuth Client ID (Google Cloud) di sini, berakhiran .apps.googleusercontent.com
 const CLIENT_ID = "760334884750-6q8h7nftvi56a18jhaj0df229ql59shb.apps.googleusercontent.com";
-const MAX_MB = 20;
+const MAX_MB = 2;
 // ========================
 
+// Desa/kelurahan Kabupaten Gowa per kecamatan (Kepmendagri No. 300.2.2-2138 Tahun 2025)
+const GOWA = {"Bajeng":["Desa Bone","Desa Bontosunggu","Kelurahan Kalebajeng","Desa Lempangang","Kelurahan Limbung","Desa Maccinibaji","Desa Maradekaya","Kelurahan Mata Allo","Desa Pa'bentengang","Desa Panciro","Desa Pannyangkalang","Desa Paraikatte","Desa Tangkebajeng","Kelurahan Tubajeng"],"Bajeng Barat":["Desa Bontomanai","Desa Borimatangkasa","Desa Gentungang","Desa Kalemandalle","Desa Mandalle","Desa Manjalling","Desa Tanabangka"],"Barombong":["Kelurahan Benteng Somba Opu","Desa Biringala","Desa Kanjilo","Kelurahan Lembang Parang","Desa Moncobalang","Desa Tamannyeleng","Desa Tinggimae"],"Biringbulu":["Desa Batumalonro","Desa Baturappe","Desa Berutallasa","Desa Borimasunggu","Desa Julukanaya","Kelurahan Lauwa","Desa Lembangloe","Desa Parangloe","Desa Pencong","Desa Taring","Kelurahan Tonrorita"],"Bontolempangang":["Desa Bontolempangang","Desa Bontoloe","Desa Bontotangnga","Desa Julumate'ne","Desa Lassa-Lassa","Desa Pa'ladingang","Desa Paranglompoa","Desa Ulujangang"],"Bontomarannu":["Desa Bili-bili","Kelurahan Bontomanai","Kelurahan Borongloe","Desa Mata Allo","Desa Nirannuang","Desa Pakatto","Kelurahan Romang Lompoa","Desa Romangloe","Desa Sokkolia"],"Bontonompo":["Desa Barembeng","Desa Bategulung","Desa Bontobiraeng","Desa Bontobiraeng Selatan","Desa Bontolangkasa Selatan","Desa Bontolangkasa Utara","Kelurahan Bontonompo","Desa Bulogading","Desa Kalabarembeng","Kelurahan Kalaserena","Desa Katangka","Desa Manjapai","Desa Romanglasa","Kelurahan Tamallayang"],"Bontonompo Selatan":["Kelurahan Bontoramba","Desa Bontosunggu","Desa Jipang","Desa Pa'bundukang","Desa Salajangki","Desa Salajo","Desa Sengka","Desa Tanrara","Desa Tindang"],"Bungaya":["Desa Bissoloro","Desa Bontomanai","Desa Buakkang","Kelurahan Je'nebatu","Desa Mangempang","Desa Rannaloe","Kelurahan Sapaya"],"Manuju":["Desa Bilalang","Desa Manuju","Desa Moncongloe","Desa Pattallikang","Desa Tamalatea","Desa Tana Karaeng","Desa Tassese"],"Pallangga":["Desa Bontoala","Desa Bontoramba","Desa Bungaejaya","Desa Jene'tallasa","Desa Julubori","Desa Julukanaya","Desa Julupa'mai","Desa Kampili","Kelurahan Mangalli","Desa Pallangga","Desa Panakkukang","Kelurahan Pangkabinanga","Kelurahan Parangbanoa","Desa Taeng","Kelurahan Tetebatu","Desa Toddotoa"],"Parangloe":["Desa Belabori","Desa Belapunranga","Desa Bontokassi","Kelurahan Bontoparang","Desa Borisallo","Kelurahan Lanna","Desa Lonjoboko"],"Parigi":["Desa Bilanrengi","Desa Jonjo","Desa Majannang","Desa Manimbahoi","Desa Sicini"],"Pattallasang":["Desa Borongpala'la","Desa Je'nemadinging","Desa Paccellekang","Desa Pallantikang","Desa Panaikang","Desa Pattallassang","Desa Sunggumanai","Desa Timbuseng"],"Somba Opu":["Kelurahan Batangkaluku","Kelurahan Bonto Bontoa","Kelurahan Bontoramba","Kelurahan Kalegowa","Kelurahan Katangka","Kelurahan Mawang","Kelurahan Paccinongang","Kelurahan Pandang Pandang","Kelurahan Romangpolong","Kelurahan Samata","Kelurahan Sungguminasa","Kelurahan Tamarunang","Kelurahan Tombolo","Kelurahan Tompobalang"],"Tinggimoncong":["Kelurahan Bonto Lerung","Kelurahan Buluttana","Kelurahan Gantarang","Kelurahan Garassi","Kelurahan Malino","Desa Parigi","Kelurahan Pattapang"],"Tombolopao":["Desa Balassuka","Desa Bolaromang","Desa Erelembang","Desa Kanreapia","Desa Mamampang","Desa Pao","Desa Ta'binjai","Kelurahan Tamaona","Desa Tonasa"],"Tompobulu":["Desa Bontobuddung","Kelurahan Cikoro","Desa Datara","Desa Garing","Kelurahan Malakaji","Desa Rappoala","Desa Rappolemba","Desa Tanete"]};
 const JENIS = ["Drainase","Jalan lingkungan","Jalan","Bangunan gedung","Bendung","Saluran irigasi","Pompa","Konsultan perencanaan","Konsultan pengawasan"];
 const FISIK = JENIS.slice(0,7);
-const SAR = ["Saluran drainase","Gorong-gorong","Plat deker","Talud","Jalan lingkungan","Bahu jalan","Jembatan","Pintu air","Rumah pompa","Pompa air","Genset","Saluran irigasi","Pagar","Meja","Kursi","Lemari","Rak","Meja rapat","Sofa","AC","Instalasi listrik","Lampu jalan","Sumur bor","Tandon air","Papan nama"];
+const SAR = ["Saluran drainase","Gorong-gorong","Plat deker","Talud","Jalan lingkungan","Paving blok","Bahu jalan","Jembatan","Pintu air","Rumah pompa","Pompa air","Genset","Saluran irigasi","Pagar","Meja","Kursi","Lemari","Rak","Meja rapat","Sofa","AC","Instalasi listrik","Lampu jalan","Sumur bor","Tandon air","Papan nama"];
 const SAT = ["unit","buah","set","m","m²","m³","titik","ls"];
-const SUB = {kontrak:"01 Kontrak",adendum:"02 Adendum",lhr:"03 LHR",foto:"04 Dokumentasi Foto 100%",pho:"05 PHO"};
+const BANK = ["Bank Sulselbar","Bank Sulselbar Syariah","BRI","BNI","Bank Mandiri","BTN","BSI (Bank Syariah Indonesia)","BCA","Bank Muamalat","CIMB Niaga","Bank Danamon","Bank Mega","Bank Panin","Bank Permata","OCBC"];
+// Jenis berkas: format yang boleh
+const RULE = {
+  kontrak:{ext:[".pdf",".jpg",".jpeg"],txt:"PDF atau JPG"},
+  adendum:{ext:[".pdf",".jpg",".jpeg"],txt:"PDF atau JPG"},
+  lhr:{ext:[".pdf"],txt:"PDF"},
+  foto:{ext:[".jpg",".jpeg",".pdf"],txt:"JPG atau PDF"},
+  pho:{ext:[".pdf"],txt:"PDF"}
+};
 
 const $ = s => document.querySelector(s);
+const $$ = (s,el=document) => [...el.querySelectorAll(s)];
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const live = !!SCRIPT_URL && !!CLIENT_ID;
+const rp = n => "Rp "+Math.round(n||0).toLocaleString("id-ID");
+const num = s => Number(String(s||"").replace(/\D/g,""))||0;
+const live = !!SCRIPT_URL && !SCRIPT_URL.startsWith("__") && !!CLIENT_ID && !CLIENT_ID.startsWith("__") && /github\.io$/.test(location.hostname);
 $("#mode").hidden = live;
 
 // ===== Login Google =====
@@ -258,63 +290,82 @@ async function onCred(resp){
   document.head.appendChild(sc);
 })();
 
+// ===== Isi pilihan =====
 $("#jenis").innerHTML += JENIS.map(j=>`<option>${j}</option>`).join("");
 $("#kuntuk").innerHTML += FISIK.map(j=>`<option>${j}</option>`).join("");
 $("#dlAset").innerHTML = SAR.map(a=>`<option value="${a}">`).join("");
+$("#dlBank").innerHTML = BANK.map(a=>`<option value="${a}">`).join("");
 
-// Nilai kontrak: format ribuan
-$("#pagu").addEventListener("input",e=>{const d=e.target.value.replace(/\D/g,"");e.target.value=d?Number(d).toLocaleString("id-ID"):""});
+// Angka rupiah & digit
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.dataset.rp!==undefined){const d=t.value.replace(/\D/g,"");t.value=d?Number(d).toLocaleString("id-ID"):"";recalc()}
+  if(t.id==="npwp"||t.id==="rek")t.value=t.value.replace(/\D/g,"");
+});
 
-// Kotak unggah
-function dropHTML(key,multi,img){
-  return `<label class="drop"><input type="file" data-k="${key}" ${multi?"multiple":""} accept="${img?"image/*,.pdf":".pdf,image/*"}"><b>Pilih atau seret berkas ke sini</b><small>${multi?"Bisa lebih dari satu berkas":"Satu berkas"}</small></label><ul class="fl"></ul>`;
+// ===== Alamat berjenjang Kecamatan → Desa/Kelurahan =====
+const KEC = Object.keys(GOWA);
+function addrHTML(){
+  return `<label><span class="req">Kecamatan</span><select data-kec><option value="">Pilih kecamatan…</option>${KEC.map(k=>`<option>${esc(k)}</option>`).join("")}</select></label>
+  <label><span class="req">Desa/Kelurahan</span><select data-desa disabled><option value="">Pilih kecamatan dulu</option></select></label>
+  <label><span class="req">Dusun/Lingkungan (RT/RW)</span><input type="text" data-dusun placeholder="Contoh: Dusun Bontoa RT 02/RW 01"></label>`;
 }
-document.querySelectorAll("[data-file]").forEach(el=>{el.innerHTML=dropHTML(el.dataset.file,el.dataset.multi,el.dataset.img)});
+document.addEventListener("change",e=>{
+  const t=e.target; if(t.dataset.kec===undefined)return;
+  const sel=t.closest("label").parentElement.querySelector("[data-desa]");
+  const list=GOWA[t.value]||[];
+  sel.innerHTML=`<option value="">${list.length?"Pilih desa/kelurahan…":"Pilih kecamatan dulu"}</option>`+list.map(d=>`<option>${esc(d)}</option>`).join("");
+  sel.disabled=!list.length;
+});
+$("#alamat").innerHTML=addrHTML();
+const readAddr=el=>({kecamatan:el.querySelector("[data-kec]").value,desa:el.querySelector("[data-desa]").value,dusun:el.querySelector("[data-dusun]").value.trim()});
+
+// ===== Kotak unggah =====
+const ext=n=>(n.match(/\.[^.]+$/)||[""])[0].toLowerCase();
+function dropHTML(key){
+  const r=RULE[key];
+  return `<label class="drop"><input type="file" data-k="${key}" multiple accept="${r.ext.join(",")}"><b>Pilih atau seret berkas ke sini</b><small>${r.txt} · maks. ${MAX_MB} MB per berkas · bisa lebih dari satu</small></label><ul class="fl"></ul>`;
+}
+function fileProblem(key,f){
+  if(!RULE[key].ext.includes(ext(f.name)))return `harus ${RULE[key].txt}`;
+  if(f.size>MAX_MB*1048576)return `lebih dari ${MAX_MB} MB`;
+  return "";
+}
+$$("[data-file]").forEach(el=>{el.innerHTML=dropHTML(el.dataset.file)});
 document.addEventListener("change",e=>{
   const t=e.target; if(t.type!=="file")return;
   const ul=t.closest(".drop").nextElementSibling;
-  ul.innerHTML=[...t.files].map(f=>`<li>${esc(f.name)} · ${(f.size/1048576).toFixed(1)} MB</li>`).join("");
+  ul.innerHTML=[...t.files].map(f=>{const p=fileProblem(t.dataset.k,f);return `<li class="${p?"bad":""}">${esc(f.name)} · ${(f.size/1048576).toFixed(2)} MB${p?" — "+p:""}</li>`}).join("");
 });
 ["dragenter","dragover"].forEach(ev=>document.addEventListener(ev,e=>{const d=e.target.closest?.(".drop");if(d)d.classList.add("on")}));
 ["dragleave","drop"].forEach(ev=>document.addEventListener(ev,e=>{const d=e.target.closest?.(".drop");if(d)d.classList.remove("on")}));
 
-// Jenis pekerjaan
-function jenisLabel(){
-  const j=$("#jenis").value,k=$("#kuntuk").value;
-  if(!j)return "";
-  return j.startsWith("Konsultan")?(k?`${j.toLowerCase()} ${k.toLowerCase()}`:""):j.toLowerCase();
-}
+// ===== Jenis pekerjaan =====
+const isKons=()=>$("#jenis").value.startsWith("Konsultan");
 function syncJenis(){
-  const kons=$("#jenis").value.startsWith("Konsultan");
+  const j=$("#jenis").value,kons=isKons(),k=$("#kuntuk").value;
   $("#kwrap").hidden=!kons;
-  const lab=jenisLabel();
-  const kOn=kons&&!!$("#kuntuk").value;
-  $("#askOnly").hidden=!lab||kons;
-  $("#jLabel").textContent=lab;
+  $("#fisik").hidden=!j||kons;
+  $("#jLabel").textContent=j.toLowerCase();
+  const kOn=kons&&!!k;
   $("#kBox").hidden=!kOn;
+  $("#fotoNote").hidden=!kons;
+  $("#fotoTitle").firstChild.textContent=kons?"Foto jilidan / produk laporan ":"Dokumentasi foto 100% ";
   if(kOn){
-    $("#kTitle").textContent=`Daftar paket ${$("#kuntuk").value.toLowerCase()} yang Anda ${$("#jenis").value.includes("perencanaan")?"rencanakan":"awasi"}`;
+    $("#kTitle").textContent=`Paket konstruksi ${k.toLowerCase()} yang Anda ${j.includes("perencanaan")?"rencanakan":"awasi"}`;
     if(!$("#kRows").children.length)addK();
   }
-  syncOnly();
+  syncOnly();recalc();
 }
-function addK(){
-  $("#kRows").insertAdjacentHTML("beforeend",`<div class="adn">
-    <label><span class="req">Nama paket</span><input type="text" data-kp="nama"></label>
-    <label><span class="req">Nilai kontrak</span><span class="pre"><b>Rp</b><input type="text" inputmode="numeric" data-kp="nilai" data-rp placeholder="0"></span></label>
-    <button type="button" class="x" aria-label="Hapus paket" data-del>×</button></div>`);
-}
-$("#addK").addEventListener("click",addK);
-document.addEventListener("input",e=>{if(e.target.dataset.rp!==undefined){const d=e.target.value.replace(/\D/g,"");e.target.value=d?Number(d).toLocaleString("id-ID"):""}});
 function syncOnly(){
   const v=document.querySelector("input[name=only]:checked")?.value;
-  const show=!$("#askOnly").hidden&&v==="tidak";
+  const show=!$("#fisik").hidden&&v==="tidak";
   $("#asetBox").hidden=!show;
   if(show&&!$("#aset").children.length)addAset();
 }
 $("#jenis").addEventListener("change",syncJenis);
 $("#kuntuk").addEventListener("change",syncJenis);
-document.querySelectorAll("input[name=only]").forEach(r=>r.addEventListener("change",syncOnly));
+$$("input[name=only]").forEach(r=>r.addEventListener("change",syncOnly));
 
 function addAset(){
   $("#aset").insertAdjacentHTML("beforeend",`<div class="row">
@@ -329,83 +380,171 @@ function addAset(){
 }
 $("#addAset").addEventListener("click",addAset);
 
-// Adendum
-let adnN=0;
+// ===== Paket konstruksi (konsultan) =====
+let kSeq=0;
+function addK(){
+  const id=++kSeq;
+  $("#kRows").insertAdjacentHTML("beforeend",`<div class="kp" data-kp>
+    <header><h4>Paket konstruksi</h4><button type="button" class="x" aria-label="Hapus paket konstruksi" data-delk>×</button></header>
+    <label><span class="req">Nama paket konstruksi</span><input type="text" data-kn placeholder="Contoh: Rehabilitasi Saluran Irigasi Bili-bili"></label>
+    <div class="g">${addrHTML()}</div>
+    <div class="ask">
+      <p>Apakah paket ini terdiri dari lebih dari satu aset?</p>
+      <div class="yn">
+        <label><input type="radio" name="multi${id}" value="tidak" checked> Tidak, satu paket saja</label>
+        <label><input type="radio" name="multi${id}" value="ya"> Ya, ada beberapa aset</label>
+      </div>
+    </div>
+    <div class="g" data-single>
+      <label><span class="req">Nilai paket konstruksi</span><span class="pre"><b>Rp</b><input type="text" inputmode="numeric" data-rp data-v placeholder="0"></span></label>
+      <label>Atribusi nilai kontrak konsultan<span class="pre"><b>Rp</b><input type="text" readonly data-atr tabindex="-1" value="0"></span></label>
+    </div>
+    <div data-multi hidden>
+      <div class="rows" data-arows></div>
+      <button type="button" class="btn" data-adda style="margin-top:10px">+ Tambah uraian aset</button>
+      <p class="note">Nilai paket = jumlah nilai semua aset: <b data-ptot>Rp 0</b></p>
+    </div>
+  </div>`);
+  const el=$("#kRows").lastElementChild;
+  addA(el);
+}
+function addA(kp){
+  kp.querySelector("[data-arows]").insertAdjacentHTML("beforeend",`<div class="ar" data-ar>
+    <label class="u"><span class="req">Uraian aset</span><input type="text" list="dlAset" data-au placeholder="Contoh: Saluran pasangan batu"></label>
+    <label><span class="req">Nilai aset</span><span class="pre"><b>Rp</b><input type="text" inputmode="numeric" data-rp data-v placeholder="0"></span></label>
+    <label>Atribusi<span class="pre"><b>Rp</b><input type="text" readonly data-atr tabindex="-1" value="0"></span></label>
+    <button type="button" class="x" aria-label="Hapus uraian aset" data-dela>×</button></div>`);
+}
+$("#addK").addEventListener("click",()=>{addK();recalc()});
+document.addEventListener("change",e=>{
+  const t=e.target; if(!t.name||!t.name.startsWith("multi"))return;
+  const kp=t.closest("[data-kp]"),multi=t.value==="ya";
+  kp.querySelector("[data-single]").hidden=multi;
+  kp.querySelector("[data-multi]").hidden=!multi;
+  recalc();
+});
+document.addEventListener("click",e=>{
+  if(e.target.closest("[data-adda]")){addA(e.target.closest("[data-kp]"));return}
+  const dk=e.target.closest("[data-delk]");if(dk){dk.closest("[data-kp]").remove();recalc();return}
+  const da=e.target.closest("[data-dela]");if(da){const box=da.closest("[data-arows]");da.closest("[data-ar]").remove();if(!box.children.length)addA(box.closest("[data-kp]"));recalc();return}
+  const b=e.target.closest("[data-del]");if(b)b.parentElement.remove();
+});
+// Hitung atribusi: nilai ÷ total nilai konstruksi × nilai kontrak konsultan
+function leaves(){
+  const out=[];
+  $$("#kRows [data-kp]").forEach(kp=>{
+    const multi=kp.querySelector("[data-multi]").hidden===false;
+    if(multi)$$("[data-ar]",kp).forEach(a=>out.push({kp,el:a,v:num(a.querySelector("[data-v]").value)}));
+    else out.push({kp,el:kp.querySelector("[data-single]"),v:num(kp.querySelector("[data-single] [data-v]").value)});
+  });
+  return out;
+}
+function recalc(){
+  if($("#kBox").hidden)return;
+  const L=leaves(),tot=L.reduce((s,x)=>s+x.v,0),kons=num($("#pagu").value);
+  let sum=0;
+  L.forEach(x=>{x.atr=tot?x.v/tot*kons:0;sum+=x.atr;x.el.querySelector("[data-atr]").value=Math.round(x.atr).toLocaleString("id-ID")});
+  $$("#kRows [data-kp]").forEach(kp=>{const t=L.filter(x=>x.kp===kp).reduce((s,x)=>s+x.v,0);kp.querySelector("[data-ptot]").textContent=rp(t)});
+  $("#sTot").textContent=rp(tot);$("#sKons").textContent=rp(kons);$("#sAtr").textContent=rp(sum);
+}
+
+// ===== Adendum =====
 function addAdn(){
-  adnN++;
   $("#adnRows").insertAdjacentHTML("beforeend",`<div class="adn">
     <label><span class="req">Nomor adendum</span><input type="text" data-d="no"></label>
     <label><span class="req">Tanggal adendum</span><input type="date" data-d="tgl"></label>
     <button type="button" class="x" aria-label="Hapus adendum" data-del>×</button>
-    ${dropHTML("adendum",1)}</div>`);
+    ${dropHTML("adendum")}</div>`);
 }
-document.querySelectorAll("input[name=adn]").forEach(r=>r.addEventListener("change",()=>{
+$$("input[name=adn]").forEach(r=>r.addEventListener("change",()=>{
   const ya=r.value==="ya"&&r.checked; $("#adnBox").hidden=!ya;
   if(ya&&!$("#adnRows").children.length)addAdn();
 }));
 $("#addAdn").addEventListener("click",addAdn);
-document.addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(b)b.parentElement.remove()});
 
-// Kumpulkan data
-const clean=s=>String(s||"").replace(/[\\/:*?"<>|#%]/g," ").replace(/\s+/g," ").trim();
-const ext=n=>(n.match(/\.[^.]+$/)||[""])[0].toLowerCase();
+// ===== Penamaan: PERUSAHAAN-NAMA FILE-NOMOR KONTRAK =====
+const clean=s=>String(s||"").replace(/[\\/]/g,".").replace(/[:*?"<>|#%]/g," ").replace(/\s+/g," ").trim();
+const UP=s=>clean(s).toUpperCase();
+
+// ===== Kumpulkan data =====
 function collect(){
   const v=id=>$(id).value.trim();
-  const errs=[];
-  const d={perusahaan:v("#perusahaan"),paket:v("#paket"),pagu:v("#pagu").replace(/\D/g,""),panjang:v("#panjang"),lebar:v("#lebar"),
-    rt:v("#rt"),desa:v("#desa"),kecamatan:v("#kec"),jenis:v("#jenis"),konsultanUntuk:"",kontrakNo:v("#kNo"),kontrakTgl:v("#kTgl"),adendum:[],aset:[]};
-  if(!d.perusahaan)errs.push("nama perusahaan");if(!d.paket)errs.push("nama paket");if(!d.pagu)errs.push("nilai kontrak");
-  if(!d.panjang||!d.lebar)errs.push("ukuran panjang × lebar");
-  if(!d.rt||!d.desa||!d.kecamatan)errs.push("alamat lengkap");
+  const errs=[],kons=isKons();
+  const d={perusahaan:v("#perusahaan"),npwp:v("#npwp"),bank:v("#bank"),rekening:v("#rek"),
+    paket:v("#paket"),pagu:String(num(v("#pagu"))),jenis:v("#jenis"),konsultanUntuk:kons?v("#kuntuk"):"",
+    panjang:"",lebar:"",kecamatan:"",desa:"",dusun:"",hanyaSatu:false,aset:[],paketKonstruksi:[],
+    kontrakNo:v("#kNo"),kontrakTgl:v("#kTgl"),adendum:[]};
+  if(!d.perusahaan)errs.push("nama perusahaan");
+  if(!/^\d{15,16}$/.test(d.npwp))errs.push("NPWP 15 atau 16 digit");
+  if(!d.bank)errs.push("nama bank");
+  if(!/^\d{5,}$/.test(d.rekening))errs.push("nomor rekening");
+  if(!d.paket)errs.push("nama paket");
+  if(d.pagu==="0")errs.push("nilai kontrak");
   if(!d.jenis)errs.push("jenis pekerjaan");
-  if(d.jenis.startsWith("Konsultan")){d.konsultanUntuk=v("#kuntuk");if(!d.konsultanUntuk)errs.push("pekerjaan yang dikonsultani")}
-  const kons=d.jenis.startsWith("Konsultan");
-  d.paketKonsultan=[];
-  if(kons&&d.konsultanUntuk){
-    document.querySelectorAll("#kRows .adn").forEach((r,i)=>{
-      const nama=r.querySelector("[data-kp=nama]").value.trim(),nilai=r.querySelector("[data-kp=nilai]").value.replace(/\D/g,"");
-      if(!nama&&!nilai)return;
-      if(!nama||!nilai)errs.push(`nama & nilai paket konsultansi ke-${i+1}`);
-      d.paketKonsultan.push({nama,nilai});
+  if(kons){
+    if(!d.konsultanUntuk)errs.push("pekerjaan yang dikonsultani");
+    $$("#kRows [data-kp]").forEach((kp,i)=>{
+      const n=i+1,a=readAddr(kp.querySelector(".g"));
+      const multi=!kp.querySelector("[data-multi]").hidden;
+      const p={nama:kp.querySelector("[data-kn]").value.trim(),...a,multi,nilai:0,aset:[]};
+      if(!p.nama)errs.push(`nama paket konstruksi ke-${n}`);
+      if(!a.kecamatan||!a.desa||!a.dusun)errs.push(`alamat paket konstruksi ke-${n}`);
+      if(multi){
+        $$("[data-ar]",kp).forEach((r,j)=>{
+          const u=r.querySelector("[data-au]").value.trim(),nv=num(r.querySelector("[data-v]").value);
+          if(!u&&!nv)return;
+          if(!u||!nv)errs.push(`uraian & nilai aset ${j+1} di paket konstruksi ke-${n}`);
+          p.aset.push({uraian:u,nilai:nv});
+        });
+        if(!p.aset.length)errs.push(`uraian aset di paket konstruksi ke-${n}`);
+        p.nilai=p.aset.reduce((s,x)=>s+x.nilai,0);
+      }else{
+        p.nilai=num(kp.querySelector("[data-single] [data-v]").value);
+        if(!p.nilai)errs.push(`nilai paket konstruksi ke-${n}`);
+      }
+      d.paketKonstruksi.push(p);
     });
-    if(!d.paketKonsultan.length)errs.push("minimal satu paket yang direncanakan/diawasi");
-  }
-  const only=kons?null:document.querySelector("input[name=only]:checked")?.value;
-  if(d.jenis&&!kons&&!only)errs.push("jawaban 'apakah pekerjaan Anda cuma … saja?'");
-  d.hanyaSatu=only==="ya";
-  if(only==="tidak"){
-    document.querySelectorAll("#aset .row").forEach(r=>{
-      const a={};r.querySelectorAll("[data-a]").forEach(i=>a[i.dataset.a]=i.value.trim());
-      if(a.nama)d.aset.push(a);
-    });
-    if(!d.aset.length)errs.push("minimal satu aset lainnya");
+    if(d.konsultanUntuk&&!d.paketKonstruksi.length)errs.push("minimal satu paket konstruksi");
+  }else if(d.jenis){
+    d.panjang=v("#panjang");d.lebar=v("#lebar");
+    if(!d.panjang||!d.lebar)errs.push("ukuran panjang × lebar");
+    Object.assign(d,readAddr($("#alamat")));
+    if(!d.kecamatan||!d.desa||!d.dusun)errs.push("alamat lengkap (kecamatan, desa/kelurahan, dusun/lingkungan)");
+    const only=document.querySelector("input[name=only]:checked")?.value;
+    if(!only)errs.push("jawaban 'apakah pekerjaan Anda cuma … saja?'");
+    d.hanyaSatu=only==="ya";
+    if(only==="tidak"){
+      $$("#aset .row").forEach(r=>{const a={};$$("[data-a]",r).forEach(i=>a[i.dataset.a]=i.value.trim());if(a.nama)d.aset.push(a)});
+      if(!d.aset.length)errs.push("minimal satu aset lainnya");
+    }
   }
   if(!d.kontrakNo||!d.kontrakTgl)errs.push("nomor & tanggal kontrak");
-  const files=[];
-  const take=(key,name)=>[...document.querySelector(`[data-k=${key}]`).files];
+
+  // Berkas
+  const files=[],bad=[];
+  const P=UP(d.perusahaan),K=UP(d.kontrakNo);
+  const nm=(label,f)=>`${P}-${label}-${K}${ext(f.name)}`;
+  const take=(key,input)=>{const fs=[...(input||document.querySelector(`[data-k=${key}]`)).files];fs.forEach(f=>{const p=fileProblem(key,f);if(p)bad.push(`${f.name} (${p})`)});return fs};
   const k=take("kontrak");if(!k.length)errs.push("scan kontrak");
-  k.forEach((f,i)=>files.push({cat:"Kontrak",sub:SUB.kontrak,name:`Kontrak ${clean(d.kontrakNo)}${k.length>1?" ("+(i+1)+")":""}${ext(f.name)}`,f}));
+  k.forEach((f,i)=>files.push({cat:"Kontrak",name:nm(k.length>1?`KONTRAK ${i+1}`:"KONTRAK",f),f}));
   const adn=document.querySelector("input[name=adn]:checked")?.value;
   if(!adn)errs.push("pilihan ada/tidak adendum");
   if(adn==="ya"){
-    const rows=[...document.querySelectorAll("#adnRows .adn")];
-    if(!rows.length)errs.push("data adendum");
-    rows.forEach((r,i)=>{
+    $$("#adnRows .adn").forEach((r,i)=>{
       const no=r.querySelector("[data-d=no]").value.trim(),tgl=r.querySelector("[data-d=tgl]").value;
-      const fs=[...r.querySelector("input[type=file]").files];
+      const fs=take("adendum",r.querySelector("input[type=file]"));
       if(!no||!tgl||!fs.length)errs.push(`adendum ke-${i+1} (nomor, tanggal, scan)`);
       d.adendum.push({ke:i+1,no,tgl});
-      fs.forEach((f,j)=>files.push({cat:"Adendum",ke:i+1,sub:SUB.adendum,name:`Adendum ${i+1} - ${clean(no)}${fs.length>1?" ("+(j+1)+")":""}${ext(f.name)}`,f}));
+      fs.forEach((f,j)=>files.push({cat:"Adendum",ke:i+1,name:nm(`ADENDUM ${i+1}${fs.length>1?"."+(j+1):""}`,f),f}));
     });
   }
-  [["lhr","LHR"],["foto","Foto"],["pho","PHO"]].forEach(([key,lab])=>{
-    const fs=take(key);if(!fs.length)errs.push(key==="foto"?"dokumentasi foto 100%":lab);
-    fs.forEach((f,i)=>files.push({cat:key==="foto"?"Foto 100%":lab,sub:SUB[key],name:`${lab} ${String(i+1).padStart(3,"0")}${ext(f.name)}`,f}));
+  [["lhr","LHR","LHR"],["foto","Foto 100%","FOTO"],["pho","PHO","PHO"]].forEach(([key,cat,lab])=>{
+    const fs=take(key);if(!fs.length)errs.push(key==="foto"?(kons?"foto jilidan / produk laporan":"dokumentasi foto 100%"):lab);
+    fs.forEach((f,i)=>files.push({cat,name:nm(fs.length>1||key==="foto"?`${lab} ${String(i+1).padStart(key==="foto"?3:1,"0")}`:lab,f),f}));
   });
-  const big=files.filter(x=>x.f.size>MAX_MB*1048576);
-  if(big.length)errs.push(`berkas di atas ${MAX_MB} MB: ${big.map(b=>b.f.name).join(", ")}`);
-  d.jenisFolder=d.jenis;
-  d.paketFolder=`${clean(d.perusahaan)} - ${clean(d.paket)}`;
+  if(bad.length)errs.push("berkas tidak sesuai: "+bad.join(", "));
+  const jl=kons?`${d.jenis} ${d.konsultanUntuk}`:d.jenis;
+  d.folderName=`${P}-${UP(jl)}-${K}`;
   return {d,files,errs};
 }
 
@@ -417,22 +556,17 @@ async function post(body){
   if(!j.ok)throw new Error(j.error||"Gagal"); return j;
 }
 function show(html){$("#ovc").innerHTML=html;$("#ov").hidden=false}
-function tree(d,files){
-  const subs={};files.forEach(x=>(subs[x.sub]=subs[x.sub]||[]).push(x.name));
-  return `Folder Drive induk/\n└─ ${d.jenisFolder}/\n   └─ ${d.paketFolder}/\n`+Object.keys(subs).sort().map((s,i,a)=>{
-    const last=i===a.length-1;
-    return `      ${last?"└─":"├─"} ${s}/\n`+subs[s].map(n=>`      ${last?" ":"│"}   · ${n}`).join("\n");
-  }).join("\n");
-}
+function topFolder(d){return d.jenis==="Konsultan perencanaan"?"PERENCANAAN":d.jenis==="Konsultan pengawasan"?"PENGAWASAN":d.jenis.toUpperCase()}
 
 $("#f").addEventListener("submit",async e=>{
   e.preventDefault();
   const {d,files,errs}=collect();
-  if(errs.length){$("#err").textContent="Belum lengkap: "+errs.join("; ")+".";return}
+  if(errs.length){$("#err").textContent="Belum lengkap / belum sesuai: "+errs.join("; ")+".";return}
   $("#err").textContent="";
-  const meta={perusahaan:d.perusahaan,paket:d.paket,jenisFolder:d.jenisFolder};
+  const meta={perusahaan:d.perusahaan,jenis:d.jenis,konsultanUntuk:d.konsultanUntuk,kontrakNo:d.kontrakNo};
   if(!live){
-    show(`<h2>Pratinjau pengiriman</h2><p>Form belum disambungkan ke Google Apps Script, jadi tidak ada yang terkirim. Jika sudah tersambung, berkas akan tersusun seperti ini:</p><pre class="tree">${esc(tree(d,files))}</pre><p>Data isian (${d.paketKonsultan.length?d.paketKonsultan.length+" paket konsultansi":d.aset.length+" aset tambahan"}, ${d.adendum.length} adendum) dicatat ke spreadsheet <b>Rekap Input Aset</b>.</p><button class="btn p" data-close>Tutup</button>`);
+    const t=`Folder Drive Dinas PUPR/\n└─ ${topFolder(d)}/\n   └─ ${d.folderName}/\n`+files.map(x=>`      · ${x.name}`).join("\n")+(d.paketKonstruksi.length?`\n      · ${UP(d.perusahaan)}-URAIAN PAKET KONSTRUKSI-${UP(d.kontrakNo)} (spreadsheet)`:"");
+    show(`<h2>Pratinjau pengiriman</h2><p>Ini pratinjau, jadi tidak ada yang terkirim. Di website aslinya berkas akan tersusun seperti ini:</p><pre class="tree">${esc(t)}</pre><button class="btn p" data-close>Tutup</button>`);
     return;
   }
   show(`<h2>Mengirim…</h2><p id="st">Menyiapkan</p><div class="bar"><i id="pb"></i></div><p class="note">Jangan tutup halaman ini sampai selesai.</p>`);
@@ -440,7 +574,7 @@ $("#f").addEventListener("submit",async e=>{
     for(let i=0;i<files.length;i++){
       const x=files[i];
       $("#st").textContent=`Mengunggah ${i+1} dari ${files.length}: ${x.name}`;
-      const u=await post({action:"upload",...meta,sub:x.sub,name:x.name,mime:x.f.type,data:await b64(x.f)});
+      const u=await post({action:"upload",...meta,name:x.name,mime:x.f.type,data:await b64(x.f)});
       x.url=u.url;x.folderUrl=u.folderUrl;
       $("#pb").style.width=((i+1)/(files.length+1)*100)+"%";
     }
@@ -448,9 +582,9 @@ $("#f").addEventListener("submit",async e=>{
     d.berkas=files.map(x=>({kategori:x.cat,adendumKe:x.ke||"",nama:x.name,url:x.url,folder:x.folderUrl}));
     const r=await post({action:"submit",...meta,data:d});
     $("#pb").style.width="100%";
-    show(`<h2>Terkirim</h2><p>Terima kasih. Nomor input Anda: <b>${esc(r.id)}</b>. Simpan nomor ini sebagai bukti.</p><p>Tercatat atas nama akun Google <b>${esc(EMAIL)}</b>.</p><p>${files.length} berkas tersimpan di folder <b>${esc(d.jenisFolder)} / ${esc(d.paketFolder)}</b>.</p><button class="btn p" data-reset>Input paket lain</button>`);
+    show(`<h2>Terkirim</h2><p>Terima kasih. Nomor input Anda: <b>${esc(r.id)}</b>. Simpan nomor ini sebagai bukti.</p><p>Tercatat atas nama akun Google <b>${esc(EMAIL)}</b>.</p><p>${files.length} berkas tersimpan di folder <b>${esc(r.folderName||d.folderName)}</b>.</p><button class="btn p" data-reset>Input paket lain</button>`);
   }catch(err){
-    show(`<h2>Gagal mengirim</h2><p>${esc(err.message)}</p><p class="note">Periksa koneksi internet lalu coba lagi. Berkas yang sudah terunggah tidak akan hilang.</p><button class="btn p" data-close>Tutup</button>`);
+    show(`<h2>Gagal mengirim</h2><p>${esc(err.message)}</p><p class="note">Periksa koneksi internet lalu coba lagi.</p><button class="btn p" data-close>Tutup</button>`);
   }
 });
 $("#ov").addEventListener("click",e=>{
