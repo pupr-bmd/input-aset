@@ -253,7 +253,7 @@ const FISIK = JENIS.slice(0,8);
 const JIJ = ["Drainase","Jalan lingkungan","Jalan","Paving blok","Saluran irigasi"];
 const SAR = ["Saluran drainase","Gorong-gorong","Plat deker","Talud","Jalan lingkungan","Paving blok","Bahu jalan","Jembatan","Pintu air","Rumah pompa","Pompa air","Genset","Saluran irigasi","Pagar","Meja","Kursi","Lemari","Rak","Meja rapat","Sofa","AC","Instalasi listrik","Lampu jalan","Sumur bor","Tandon air","Papan nama"];
 const SAT = ["unit","buah","set","m","m²","m³","titik","ls"];
-const SPEC = ["Beton bertulang","Beton precast (U-ditch / box culvert)","Pasangan batu kali","Pasangan bata merah","Rabat beton","Aspal hotmix (AC-WC)","Lapen (lapis penetrasi)","Paving blok","Konstruksi baja","Kayu","Besi","Pipa PVC / HDPE","Aluminium / kaca","Lainnya"];
+const SPEC = ["Beton bertulang","Beton precast (U-ditch / box culvert)","Pasangan batu kali","Pasangan bata merah","Rabat beton","Aspal","Lapen (lapis penetrasi)","Paving blok","Konstruksi baja","Kayu","Besi","Pipa PVC / HDPE","Aluminium / kaca","Lainnya"];
 const specSel = attr => `<select ${attr} data-spec><option value="">Pilih…</option>${SPEC.map(x=>`<option>${x}</option>`).join("")}</select>`;
 const specVal = el => { const s=el.querySelector("[data-spec]").value; return s==="Lainnya" ? (el.querySelector("[data-speclain]").value.trim()) : s; };
 const BANK = ["Bank Sulselbar","Bank Sulselbar Syariah","BRI","BNI","Bank Mandiri","BTN","BSI (Bank Syariah Indonesia)","BCA","Bank Muamalat","CIMB Niaga","Bank Danamon","Bank Mega","Bank Panin","Bank Permata","OCBC"];
